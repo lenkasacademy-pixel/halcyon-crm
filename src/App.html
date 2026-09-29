@@ -78,6 +78,13 @@ svg{flex:none}
   .navbtn .lbl{display:none}
   .navbtn .only-s{display:inline}
 }
+/* at 360px and under, brand + tabs + two buttons still came to ~380px and the
+   page scrolled sideways. The tabs say where you are; the brand can go. */
+@media(max-width:420px){
+  .brand{display:none}
+  .navtab{padding:0 9px}
+  .navbtn{width:36px;padding:0;justify-content:center}
+}
 
 /* ---------------- page shell ---------------- */
 /* No transition on this padding. Toggling the dock class in the same tick as
@@ -151,7 +158,22 @@ svg{flex:none}
 .btn.danger{width:100%;justify-content:center;border-color:#f3c9c9;color:var(--red);
   background:#fff}
 .btn.danger:hover{background:var(--red-s);border-color:var(--red)}
+/* Seven KPI cards one per row was a screen and a half of scrolling before the
+   first chart. Two across, tighter. */
 @media(max-width:620px){
+  .wrap{padding-top:14px}
+  .head{margin-bottom:12px}
+  .head h1{font-size:20px}
+  .kpis{grid-template-columns:1fr 1fr;gap:9px}
+  .kpi{padding:11px 12px}
+  .kpi__t{font-size:12.5px}
+  .kpi__v{font-size:24px;margin-top:3px}
+  .kpi__s{font-size:11.5px;line-height:1.35}
+  .panel{padding:14px 13px}
+  .daywrap{margin:0 -13px;padding:0 13px}
+  table.day{min-width:560px}
+  table.day th{white-space:normal;vertical-align:bottom;padding-left:8px;line-height:1.3}
+  table.day td:first-child,table.day th:first-child{box-shadow:6px 0 6px -6px rgba(15,23,42,.18)}
   .fn{grid-template-columns:92px 1fr 42px;gap:8px}
   .fn__drop{display:none}
   .fn__lbl{font-size:12.5px}
@@ -166,6 +188,9 @@ table.day th:first-child{text-align:left}
 table.day td{text-align:right;padding:9px 0;border-top:1px solid var(--line2);
   font-variant-numeric:tabular-nums}
 table.day td:first-child{text-align:left;font-weight:600;white-space:nowrap}
+/* the table scrolls sideways on a phone; keep the day in view while it does */
+table.day th:first-child,table.day td:first-child{position:sticky;left:0;background:var(--card);
+  padding-right:12px;z-index:1}
 table.day tr.quiet td{color:var(--faint)}
 table.day td.z{color:var(--faint)}
 table.day td.good{color:var(--green);font-weight:650}
@@ -229,18 +254,43 @@ tbody tr:hover .more{background:var(--soft);color:var(--accent)}
 .lead{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
   padding:12px 13px;margin-bottom:9px;cursor:pointer}
 .lead.is-on{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
-.lead .top{display:flex;justify-content:space-between;gap:10px}
 .lead .ph{color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums}
 /* what the visitor answered on the landing page, so a caller knows what the
    call is about before opening the lead */
 .said{margin-top:3px;font-size:12.5px;color:var(--accent2);font-weight:600}
 .lead .said{margin-top:5px}
 .lead .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.lead .ago{color:var(--faint);font-size:12px;margin-left:auto}
+/* one tap to ring from the list, as the desk table has — a caller on a phone
+   should not have to open every lead to dial it */
+.lead .row2{display:flex;align-items:flex-start;gap:10px}
+.lead .row2 .info{flex:1;min-width:0}
+.lead .contact .ic{width:42px;height:42px;border-radius:10px}
+.lead .contact .ic.tel{background:var(--soft);border-color:#f3c6da;color:var(--accent)}
+.lead .contact .ic.wa{background:#e9f9ef;border-color:#bfe8cf;color:#25a95c}
 @media(max-width:900px){
   .tblwrap{display:none}
   .cards{display:block}
   .fld.search{flex:1 1 100%}
   .fld.search input{width:100%}
+}
+/* Phones. Filters were four rows deep before the first lead; now the selects
+   share one row and the tabs scroll sideways in another. Inputs go to 16px
+   because iOS zooms the whole page into anything smaller when it is tapped,
+   and leaves it zoomed. */
+@media(max-width:700px){
+  input,select,textarea{font-size:16px !important}
+  .filters{gap:8px}
+  .filters>.fld:not(.search){flex:1 1 0;min-width:0;padding:0 8px}
+  .filters>.fld select{width:100%}
+  .filters>.fld.sort{flex:0 0 auto}
+}
+@media(max-width:380px){
+  .filters>.fld{padding:0 6px !important;gap:4px}
+  .chips{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 2px;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
 }
 
 /* ---------------- cockpit ---------------- */
@@ -320,7 +370,21 @@ tbody tr:hover .more{background:var(--soft);color:var(--accent)}
   font-size:13px;color:var(--dim);font-weight:600}
 .opts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .mrow{display:flex;gap:8px;margin-top:18px}
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:90;background:var(--ink);
+/* On a phone the modal becomes a sheet from the bottom: a centred box put the
+   Save button under the keyboard as soon as the note field was tapped. */
+@media(max-width:700px){
+  #modal{place-items:end center;padding:0}
+  .mbox{max-width:none;border-radius:16px 16px 0 0;max-height:92dvh;overflow:auto;
+    padding:18px 16px calc(16px + env(safe-area-inset-bottom));animation:up .18s ease-out}
+  .mrow{position:sticky;bottom:0;background:var(--card);padding-top:10px;margin-top:10px}
+  .mclear button{margin-left:0}
+  .pbody{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .panel-c{max-height:96dvh}
+  .pnav button,.x{width:40px;height:40px}
+  .phead h2{font-size:17.5px}
+  .kv{grid-template-columns:96px 1fr}
+}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;background:var(--ink);
   color:#fff;border-radius:10px;padding:11px 16px;font-size:13.5px;opacity:0;pointer-events:none;
   transition:.22s;max-width:92vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -412,9 +476,9 @@ tbody tr:hover .more{background:var(--soft);color:var(--accent)}
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
         <input id="q" type="search" placeholder="Search name or phone" oninput="draw()" autocomplete="off">
       </label>
-      <label class="fld"><select id="fSource" onchange="draw()"><option value="">All sources</option></select></label>
-      <label class="fld"><select id="fOwner" onchange="draw()"><option value="">All owners</option></select></label>
-      <label class="fld"><select id="fSort" onchange="draw()">
+      <label class="fld"><select id="fSource" onchange="draw()"><option value="">Source</option></select></label>
+      <label class="fld"><select id="fOwner" onchange="draw()"><option value="">Owner</option></select></label>
+      <label class="fld sort"><select id="fSort" onchange="draw()">
         <option value="due">Due first</option>
         <option value="new">Newest first</option>
         <option value="old">Oldest first</option>
@@ -928,14 +992,20 @@ function draw(){
   }).join('');
 
   document.getElementById('cards').innerHTML = rows.map(function(l){
-    return '<article class="lead' + (l.id === openId ? ' is-on' : '') + '" onclick="openLead(\'' + esc(l.id) + '\')">' +
-      '<div class="top"><span class="nm">' + esc(l.name || 'No name') + '</span>' +
-      '<span class="ph">' + esc(l.phone) + '</span></div>' +
+    return '<article class="lead' + (l.id === openId ? ' is-on' : '') + '" onclick="rowClick(event,\'' + esc(l.id) + '\')">' +
+      '<div class="row2"><div class="info">' +
+        '<div class="nm">' + esc(l.name || 'No name') + '</div>' +
+        '<div class="ph">' + esc(l.phone) + '</div>' +
+      '</div><div class="contact">' +
+        '<a class="ic tel" href="tel:' + esc(l.phone.replace(/[^\d+]/g, '')) + '" aria-label="Call" data-stop>' + SVG_PHONE + '</a>' +
+        '<a class="ic wa" href="' + esc(waHref(l.phone)) + '" target="_blank" rel="noopener" aria-label="WhatsApp" data-stop>' + SVG_CHAT + '</a>' +
+      '</div></div>' +
       (l.answers ? '<div class="said">' + esc(l.answers) + '</div>' : '') +
       '<div class="meta"><span class="pill ' + tone(l.stage) + '">' + esc(l.stage || 'New') + '</span>' +
       (l.source ? '<span class="tag">' + esc(l.source) + '</span>' : '') +
       (l.owner ? '<span class="tag">' + esc(l.owner) + '</span>' : '') +
-      dueCell(l) + '</div></article>';
+      (l.nextIso ? dueCell(l) : '') +
+      '<span class="ago">' + esc(ago(l.timeIso)) + '</span></div></article>';
   }).join('');
 
   var e = document.getElementById('tblEmpty');
