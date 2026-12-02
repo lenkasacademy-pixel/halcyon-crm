@@ -1029,8 +1029,14 @@ function quickStage(e, id){
   e.stopPropagation();
   var label = e.target.value;
   toast('Saving ' + label + '…');
+  var sel = e.target;
+  /* On any failure put the dropdown back, so it never shows a stage the sheet
+     does not have. */
+  var undo = function(msg){ stageFailed(msg); if (S.page === 'leads') draw(); };
+  sel.disabled = true;
   call('crmSetStage', [S.token, id, label]).then(function(r){
-    if (!r.ok) { toast(r.error || 'Failed', true); return; }
+    sel.disabled = false;
+    if (!r || !r.ok) return undo(r);
     bumpLocal(id, { stage: r.stage });
     var meta = r.meta || {};
     toast(meta.ok ? label + ' · Meta event sent'
@@ -1038,7 +1044,7 @@ function quickStage(e, id){
         : label + ' saved', !!meta.error);
     if (S.lead && S.lead.id === id) reloadLead(id);
     drawDash();
-  });
+  })['catch'](function(err){ sel.disabled = false; undo(err); });
 }
 
 /* ---------------- cockpit ---------------- */
@@ -1057,7 +1063,7 @@ function openLead(id){
 function reloadLead(id){
   call('crmLead', [S.token, id]).then(function(x){
     if (x.ok) { S.lead = x.lead; S.activity = x.activity; paintLead(); }
-  });
+  })['catch'](function(err){ toast('Could not reload lead: ' + (err.message || err), true); });
 }
 function closeLead(){
   document.getElementById('sheet').classList.add('hide');
@@ -1153,14 +1159,29 @@ function changeStage(label){
   var id = S.lead.id;
   toast('Saving ' + label + '…');
   call('crmSetStage', [S.token, id, label]).then(function(r){
-    if (!r.ok) { toast(r.error || 'Failed', true); return; }
+    if (!r || !r.ok) return stageFailed(r);
     var meta = r.meta || {};
     toast(meta.ok ? label + ' · Meta event sent'
         : meta.error ? label + ' saved · Meta: ' + meta.error
         : label + ' saved', !!meta.error);
     bumpLocal(id, { stage: r.stage });
     reloadLead(id); drawDash();
-  });
+  })['catch'](stageFailed);
+}
+/* A stage change that did not land. Before this, a server error (quota, lock
+   timeout, a throw in apiStatus) went to an unhandled rejection: the toast sat
+   on "Saving…" and the dropdown kept the new stage, so it looked saved when
+   the sheet never changed. */
+function stageFailed(r){
+  if (r && r.expired) {
+    toast('Signed out — log in again', true);
+    try { sessionStorage.removeItem('halcyon.crm'); } catch (e) {}
+    setTimeout(function(){ location.reload(); }, 1500);
+    return;
+  }
+  var msg = (r && (r.error || r.message)) || String(r || '') || 'unknown error';
+  toast('Stage not saved: ' + msg, true);
+  try { console.error('crmSetStage failed', r); } catch (e) {}
 }
 function bumpLocal(id, patch){
   for (var i = 0; i < S.leads.length; i++) if (S.leads[i].id === id) {
@@ -1267,7 +1288,10 @@ function saveModal(){
   } else if (kind === 'call') {
     call('crmLogCall', [S.token, id, S.pick, text]).then(function(r){
       if (!r.ok) return fail(r);
-      bumpLocal(id, { stage: r.stage }); done('Call logged');
+      bumpLocal(id, { stage: r.stage });
+      if (r.stageError) { closeModal(); toast('Call logged · stage not saved: ' + r.stageError, true);
+                          reloadLead(id); drawDash(); return; }
+      done('Call logged');
     }).catch(fail);
   } else if (kind === 'followup') {
     var iso = whenIso();

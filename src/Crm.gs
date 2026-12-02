@@ -507,12 +507,13 @@ function crmLogCall(token, leadId, outcomeKey, text) {
   var order = STATUSES.map(function (s) { return s.key; });
   var cur = statusByLabel(l.stage);
   var want = statusByKey(outcome.status);
-  var stage = l.stage;
+  var stage = l.stage, stageError = '';
   if (want && (want.key === 'junk' || !cur || order.indexOf(want.key) > order.indexOf(cur.key))) {
     var r = crmSetStage(token, leadId, want.label, true);
     if (r.ok) stage = r.stage;
+    else stageError = r.error || 'stage not saved';
   }
-  return { ok: true, stage: stage, activity: crmActivityFor_(leadId) };
+  return { ok: true, stage: stage, stageError: stageError, activity: crmActivityFor_(leadId) };
 }
 
 /** Drops the follow-up off a lead. Shared by crmLogCall and crmFollowUp so the
